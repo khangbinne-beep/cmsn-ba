@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật Ba! 🎂</title>
+    <!-- Thư viện tạo hiệu ứng pháo hoa -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 30px;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 { color: #1e3c72; font-size: 2.2rem; margin-bottom: 10px; }
+        .subtitle { color: #555; font-size: 1.1rem; margin-bottom: 20px; }
+
+        .cake-icon {
+            font-size: 70px;
+            cursor: pointer;
+            animation: bounce 1.5s infinite alternate;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        @keyframes bounce { to { transform: translateY(-15px); } }
+
+        /* Hộp quà bí mật */
+        .gift-section { margin: 25px 0; }
+        .gift-box {
+            font-size: 60px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: inline-block;
+        }
+        .gift-box:hover { transform: scale(1.2) rotate(10deg); }
+
+        .secret-message {
+            display: none;
+            background: #eef2f3;
+            border-left: 5px solid #1e3c72;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-style: italic;
+            line-height: 1.6;
+            color: #2c3e50;
+            text-align: left;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Nút bấm tương tác */
+        .btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        button {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+        }
+        button:hover { background: #2a5298; transform: scale(1.05); }
+
+        /* Hiệu ứng bong bóng bay */
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            opacity: 0.8;
+            border-radius: 50%;
+            animation: floatUp linear forwards;
+            pointer-events: none;
+        }
+        @keyframes floatUp { to { transform: translateY(-120vh); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>CHÚC MỪNG SINH NHẬT BA! 💙</h1>
+        <p class="subtitle">Chúc Ba luôn mạnh khỏe, hạnh phúc và vạn sự như ý!</p>
+
+        <!-- Bánh sinh nhật tương tác -->
+        <div class="cake-icon" onclick="fireworks()" title="Bấm vào để đốt pháo hoa!">🎂</div>
+        <p style="font-size: 0.9rem; color: #777;">(Chạm vào bánh sinh nhật để bắn pháo hoa ✨)</p>
+
+        <!-- Hộp quà tương tác mở lời chúc -->
+        <div class="gift-section">
+            <div class="gift-box" id="gift" onclick="openGift()">🎁</div>
+            <p style="font-size: 0.9rem; color: #1e3c72; font-weight: bold;">Bấm vào hộp quà để mở thư chúc mừng!</p>
+
+            <div class="secret-message" id="secretMsg">
+                <p><strong>Gửi Ba kính yêu của con,</strong></p>
+                <br>
+                <p>Cảm ơn Ba đã luôn là chỗ dựa vững chắc, nuôi dạy và đồng hành cùng con trong suốt những năm qua. Nhân ngày sinh nhật Ba, con chúc Ba luôn dồi dào sức khỏe, tràn ngập niềm vui và luôn nở nụ cười trên môi.</p>
+                <br>
+                <p style="text-align: right; font-weight: bold;">- Con của Ba ❤️ -</p>
+            </div>
+        </div>
+
+        <!-- Các nút chức năng -->
+        <div class="btn-group">
+            <button onclick="fireworks()">🎆 Bắn pháo hoa</button>
+            <button onclick="toggleMusic()">🎵 Bật / Tắt Nhạc</button>
+        </div>
+    </div>
+
+    <!-- Nhạc nền sinh nhật -->
+    <!-- Nhạc nền sinh nhật cũ -->
+<audio id="bgMusic" loop>
+    <source src="{{ url_for('static', filename='nhac.mp3') }}" type="audio/mpeg">
+</audio>
+
+    <script>
+        // 1. Mở hộp quà bí mật
+        function openGift() {
+            const msg = document.getElementById('secretMsg');
+            const gift = document.getElementById('gift');
+            if (msg.style.display === 'block') {
+                msg.style.display = 'none';
+                gift.innerText = '🎁';
+            } else {
+                msg.style.display = 'block';
+                gift.innerText = '📦';
+                fireworks();
+            }
+        }
+
+        // 2. Hiệu ứng bắn pháo hoa
+        function fireworks() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // 3. Bật/Tắt nhạc nền
+        function toggleMusic() {
+            const music = document.getElementById('bgMusic');
+            if (music.paused) {
+                music.play();
+                alert("Đã bật nhạc mừng sinh nhật! 🎶");
+            } else {
+                music.pause();
+            }
+        }
+
+        // 4. Tạo bong bóng tự động bay lên
+        function createBalloon() {
+            const balloon = document.createElement('div');
+            balloon.classList.add('balloon');
+            const colors = ['#00c6ff', '#0072ff', '#f80759', '#e0c3fc', '#8ec5fc'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const size = Math.random() * 30 + 30;
+
+            balloon.style.width = size + 'px';
+            balloon.style.height = (size * 1.2) + 'px';
+            balloon.style.background = color;
+            balloon.style.left = Math.random() * 100 + 'vw';
+            balloon.style.animationDuration = Math.random() * 4 + 4 + 's';
+
+            document.body.appendChild(balloon);
+            setTimeout(() => balloon.remove(), 8000);
+        }
+
+        setInterval(createBalloon, 500);
+        // Tự động bắn pháo hoa 1 lần khi mở trang
+        window.onload = fireworks;
+    </script>
+</body>
+</html>
